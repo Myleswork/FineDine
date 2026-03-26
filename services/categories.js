@@ -1,0 +1,41 @@
+const { getUserId } = require('./auth');
+
+const db = wx.cloud.database();
+const categories = db.collection('categories');
+
+async function ensureDefaultCategories() {
+  await wx.cloud.callFunction({ name: 'initCategories' });
+}
+
+async function listCategories() {
+  const userId = await getUserId();
+  const { data } = await categories
+    .where({ userId })
+    .orderBy('sortOrder', 'asc')
+    .get();
+
+  return data;
+}
+
+async function createCategory(name) {
+  const userId = await getUserId();
+  const trimmed = name.trim();
+  const { total } = await categories.where({ userId }).count();
+  const payload = {
+    userId,
+    key: `${trimmed.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`,
+    name: trimmed,
+    isSystem: false,
+    sortOrder: 100 + total,
+    createTime: new Date()
+  };
+
+  const { _id } = await categories.add({ data: payload });
+  return { _id, ...payload };
+}
+
+module.exports = {
+  ensureDefaultCategories,
+  listCategories,
+  createCategory
+};
