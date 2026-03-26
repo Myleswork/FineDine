@@ -10,6 +10,17 @@ function getRecipesCollection() {
   return db.collection('recipes');
 }
 
+async function getActiveRecipeRecord(recipes, recipeId, userId) {
+  const { data } = await recipes.where({ _id: recipeId, userId, status: 'active' }).get();
+  const recipe = data[0] || null;
+
+  if (!recipe) {
+    throw new Error('Recipe not found or already deleted');
+  }
+
+  return recipe;
+}
+
 async function listRecipes({ categoryId = '', fineOnly = false } = {}) {
   const userId = await getUserId();
   const recipes = getRecipesCollection();
@@ -44,14 +55,18 @@ async function saveRecipe(formValue, recipeId = '') {
     return { _id, ...payload };
   }
 
+  const recipe = await getActiveRecipeRecord(recipes, recipeId, userId);
   const payload = buildUpdateRecipePayload(formValue);
-  await recipes.doc(recipeId).update({ data: payload });
-  return { _id: recipeId, ...payload };
+  await recipes.doc(recipe._id).update({ data: payload });
+  return { _id: recipe._id, ...payload };
 }
 
 async function softDeleteRecipe(recipeId) {
+  const userId = await getUserId();
   const recipes = getRecipesCollection();
-  await recipes.doc(recipeId).update({
+  const recipe = await getActiveRecipeRecord(recipes, recipeId, userId);
+
+  await recipes.doc(recipe._id).update({
     data: buildSoftDeletePayload()
   });
 }
@@ -62,3 +77,4 @@ module.exports = {
   saveRecipe,
   softDeleteRecipe
 };
+

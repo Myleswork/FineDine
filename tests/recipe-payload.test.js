@@ -39,6 +39,40 @@ test('buildCreateRecipePayload trims fields and removes empty ingredient rows', 
   });
 });
 
+test('buildUpdateRecipePayload normalizes fields and only sets update metadata', () => {
+  const payload = buildUpdateRecipePayload({
+    name: '  油封鸭  ',
+    englishName: '  Duck Confit ',
+    categoryId: 'c2',
+    categoryName: 'Main',
+    isFineDining: 1,
+    coverImageUrl: 'cloud://duck',
+    ingredients: [
+      { name: ' 鸭腿 ', amount: ' 2只 ' },
+      { name: '   ', amount: '  ' }
+    ],
+    steps: [' 腌制过夜 ', '', ' 慢煮 '],
+    tips: '  保持低温  '
+  }, new Date('2026-03-26T01:02:03.000Z'));
+
+  assert.deepEqual(payload, {
+    name: '油封鸭',
+    englishName: 'Duck Confit',
+    categoryId: 'c2',
+    categoryName: 'Main',
+    isFineDining: true,
+    coverImageUrl: 'cloud://duck',
+    ingredients: [{ name: '鸭腿', amount: '2只' }],
+    steps: ['腌制过夜', '慢煮'],
+    tips: '保持低温',
+    updateTime: new Date('2026-03-26T01:02:03.000Z')
+  });
+
+  assert.equal(Object.hasOwn(payload, 'userId'), false);
+  assert.equal(Object.hasOwn(payload, 'status'), false);
+  assert.equal(Object.hasOwn(payload, 'createTime'), false);
+});
+
 test('buildSoftDeletePayload only marks the recipe as deleted', () => {
   const payload = buildSoftDeletePayload(new Date('2026-03-26T00:00:00.000Z'));
 
