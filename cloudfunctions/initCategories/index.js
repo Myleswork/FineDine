@@ -1,5 +1,6 @@
 const cloud = require('wx-server-sdk');
 
+const CATEGORY_PAGE_SIZE = 20;
 const DEFAULT_CATEGORIES = [
   { key: 'starter', name: 'Starter', isSystem: true, sortOrder: 10 },
   { key: 'small-plate', name: 'Small Plate', isSystem: true, sortOrder: 20 },
@@ -23,6 +24,18 @@ function buildCategoryDocId(userId, key) {
   return `default_${userId}_${key}`;
 }
 
+async function getAllCategoryPages(buildQuery) {
+  const { total } = await buildQuery().count();
+  const requests = [];
+
+  for (let offset = 0; offset < total; offset += CATEGORY_PAGE_SIZE) {
+    requests.push(buildQuery().skip(offset).limit(CATEGORY_PAGE_SIZE).get());
+  }
+
+  const pages = await Promise.all(requests);
+  return pages.flatMap(({ data }) => data);
+}
+
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 exports.main = async () => {
@@ -30,7 +43,7 @@ exports.main = async () => {
   const { OPENID } = cloud.getWXContext();
   const categories = db.collection('categories');
 
-  const { data: existing } = await categories.where({ userId: OPENID }).get();
+  const existing = await getAllCategoryPages(() => categories.where({ userId: OPENID }));
   const existingKeys = new Set(existing.map((item) => item.key));
   const missingDefaults = DEFAULT_CATEGORIES.filter((item) => !existingKeys.has(item.key));
 

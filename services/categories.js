@@ -1,8 +1,22 @@
 const { getUserId } = require('./auth');
 
+const CATEGORY_PAGE_SIZE = 20;
+
 function getCategoriesCollection() {
   const db = wx.cloud.database();
   return db.collection('categories');
+}
+
+async function getAllCategoryPages(buildQuery) {
+  const { total } = await buildQuery().count();
+  const requests = [];
+
+  for (let offset = 0; offset < total; offset += CATEGORY_PAGE_SIZE) {
+    requests.push(buildQuery().skip(offset).limit(CATEGORY_PAGE_SIZE).get());
+  }
+
+  const pages = await Promise.all(requests);
+  return pages.flatMap(({ data }) => data);
 }
 
 async function ensureDefaultCategories() {
@@ -12,12 +26,8 @@ async function ensureDefaultCategories() {
 async function listCategories() {
   const userId = await getUserId();
   const categories = getCategoriesCollection();
-  const { data } = await categories
-    .where({ userId })
-    .orderBy('sortOrder', 'asc')
-    .get();
 
-  return data;
+  return getAllCategoryPages(() => categories.where({ userId }).orderBy('sortOrder', 'asc'));
 }
 
 async function createCategory(name) {
