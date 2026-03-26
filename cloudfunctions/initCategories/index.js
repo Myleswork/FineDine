@@ -1,6 +1,7 @@
 const cloud = require('wx-server-sdk');
 
 const CATEGORY_PAGE_SIZE = 20;
+// Keep these local and aligned with /utils so the cloud function stays self-contained at deployment time.
 const DEFAULT_CATEGORIES = [
   { key: 'starter', name: 'Starter', isSystem: true, sortOrder: 10 },
   { key: 'small-plate', name: 'Small Plate', isSystem: true, sortOrder: 20 },
