@@ -24,6 +24,11 @@ async function createCategory(name) {
   const userId = await getUserId();
   const categories = getCategoriesCollection();
   const trimmed = name.trim();
+
+  if (!trimmed) {
+    throw new Error('Category name is required');
+  }
+
   const { total } = await categories.where({ userId }).count();
   const payload = {
     userId,
