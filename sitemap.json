@@ -1,4 +1,9 @@
 {
   "desc": "FineDine sitemap",
-  "rules": []
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
 }
