@@ -21,7 +21,13 @@
 
   <view class="section-card section">
     <view class="section-title">预览</view>
-    <canvas canvas-id="menuPosterCanvas" class="poster-canvas"></canvas>
+    <canvas
+      canvas-id="menuPosterCanvas"
+      class="poster-canvas"
+      style="height: {{canvasHeight}}rpx;"
+      width="{{canvasWidth}}"
+      height="{{canvasHeight}}"
+    ></canvas>
   </view>
 
   <button class="primary-button" bindtap="savePoster">保存到相册</button>

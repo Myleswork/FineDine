@@ -1,6 +1,9 @@
 const { listRecipes } = require('../../services/recipes');
-const { buildMenuSections, assertPosterFits } = require('../../utils/menu-layout');
+const { buildMenuSections, estimatePosterHeight, assertPosterFits } = require('../../utils/menu-layout');
 const { drawMenuPoster } = require('../../utils/menu-poster');
+
+const POSTER_WIDTH = 750;
+const POSTER_MAX_HEIGHT = 1200;
 
 function applyCheckedState(recipes, selectedIds) {
   return recipes.map((recipe) => ({
@@ -9,12 +12,18 @@ function applyCheckedState(recipes, selectedIds) {
   }));
 }
 
+function isAlbumPermissionDenied(error) {
+  return !!(error && error.errMsg && /(auth deny|auth denied|authorize no response|denied)/i.test(error.errMsg));
+}
+
 Page({
   data: {
     subtitle: '',
     recipes: [],
     selectedIds: [],
-    sections: []
+    sections: [],
+    canvasWidth: POSTER_WIDTH,
+    canvasHeight: estimatePosterHeight([])
   },
 
   async onShow() {
@@ -49,17 +58,49 @@ Page({
   renderPoster() {
     const selectedRecipes = this.data.recipes.filter((recipe) => this.data.selectedIds.includes(recipe._id));
     const sections = buildMenuSections(selectedRecipes);
+    let posterSections = sections;
 
     try {
-      assertPosterFits(sections, 1200);
+      assertPosterFits(sections, POSTER_MAX_HEIGHT);
     } catch (error) {
+      posterSections = [];
       wx.showToast({ title: error.message, icon: 'none' });
-      return;
     }
 
-    this.setData({ sections });
+    this.setData({
+      sections: posterSections,
+      canvasWidth: POSTER_WIDTH,
+      canvasHeight: estimatePosterHeight(posterSections)
+    });
     const ctx = wx.createCanvasContext('menuPosterCanvas', this);
-    drawMenuPoster(ctx, this.data.subtitle, sections);
+    drawMenuPoster(ctx, this.data.subtitle, posterSections, POSTER_WIDTH);
+  },
+
+  promptOpenAlbumSetting() {
+    wx.showModal({
+      title: '需要相册权限',
+      content: '请在设置中允许保存到相册后重试',
+      confirmText: '去设置',
+      success: ({ confirm }) => {
+        if (!confirm) {
+          return;
+        }
+
+        wx.openSetting({
+          success: ({ authSetting }) => {
+            if (authSetting['scope.writePhotosAlbum']) {
+              this.savePoster();
+              return;
+            }
+
+            wx.showToast({
+              title: '未开启相册权限',
+              icon: 'none'
+            });
+          }
+        });
+      }
+    });
   },
 
   savePoster() {
@@ -67,6 +108,10 @@ Page({
       wx.canvasToTempFilePath(
         {
           canvasId: 'menuPosterCanvas',
+          width: this.data.canvasWidth,
+          height: this.data.canvasHeight,
+          destWidth: this.data.canvasWidth,
+          destHeight: this.data.canvasHeight,
           success: ({ tempFilePath }) => {
             wx.saveImageToPhotosAlbum({
               filePath: tempFilePath,
@@ -74,6 +119,11 @@ Page({
                 wx.showToast({ title: '已保存', icon: 'success' });
               },
               fail: (error) => {
+                if (isAlbumPermissionDenied(error)) {
+                  this.promptOpenAlbumSetting();
+                  return;
+                }
+
                 wx.showToast({
                   title: error && error.errMsg ? error.errMsg : '保存失败',
                   icon: 'none'
@@ -96,6 +146,11 @@ Page({
       scope: 'scope.writePhotosAlbum',
       success: saveImage,
       fail: (error) => {
+        if (isAlbumPermissionDenied(error)) {
+          this.promptOpenAlbumSetting();
+          return;
+        }
+
         wx.showToast({
           title: error && error.errMsg ? error.errMsg : '需要相册权限',
           icon: 'none'
