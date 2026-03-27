@@ -1,0 +1,43 @@
+<view class="container detail-page" wx:if="{{!loading && recipe}}">
+  <image wx:if="{{recipe.coverImageUrl}}" class="hero-image" src="{{recipe.coverImageUrl}}" mode="aspectFill" />
+
+  <view class="section-card detail-card">
+    <view class="detail-title">{{recipe.name}}</view>
+    <view wx:if="{{recipe.englishName}}" class="detail-subtitle">{{recipe.englishName}}</view>
+    <view class="meta-row">
+      <text class="tag">{{recipe.categoryName}}</text>
+      <text wx:if="{{recipe.isFineDining}}" class="tag">Fine Dining</text>
+    </view>
+  </view>
+
+  <view class="section-card detail-card">
+    <view class="block-title">食材</view>
+    <view wx:for="{{recipe.ingredients}}" wx:key="index" class="list-row">
+      <text>{{item.name}}</text>
+      <text>{{item.amount}}</text>
+    </view>
+  </view>
+
+  <view class="section-card detail-card">
+    <view class="block-title">做法</view>
+    <view wx:for="{{recipe.steps}}" wx:key="index" class="step-item">{{index + 1}}. {{item}}</view>
+  </view>
+
+  <view wx:if="{{recipe.tips}}" class="section-card detail-card">
+    <view class="block-title">注意事项</view>
+    <view class="tips">{{recipe.tips}}</view>
+  </view>
+
+  <view class="action-row">
+    <button bindtap="editRecipe">编辑</button>
+    <button type="warn" bindtap="deleteRecipe">删除</button>
+  </view>
+</view>
+
+<view class="container" wx:elif="{{loading}}">
+  <view class="section-card empty">加载中...</view>
+</view>
+
+<view class="container" wx:else>
+  <view class="section-card empty">菜谱不存在或已删除。</view>
+</view>
