@@ -1,0 +1,53 @@
+<view class="container add-page" wx:if="{{!loading}}">
+  <view class="section-card section">
+    <view class="section-title">基础信息</view>
+    <input class="input" placeholder="菜品中文名" data-field="name" value="{{form.name}}" bindinput="handleTextInput" />
+    <input class="input" placeholder="菜品英文名（可选）" data-field="englishName" value="{{form.englishName}}" bindinput="handleTextInput" />
+    <picker range="{{categories}}" range-key="name" value="{{categoryIndex}}" bindchange="handleCategoryChange">
+      <view class="picker">{{form.categoryName || '请选择分类'}}</view>
+    </picker>
+    <view class="inline-row inline-row-between">
+      <button size="mini" bindtap="openCategoryPrompt">新增分类</button>
+      <view class="switch-row">
+        <text class="switch-label">Fine Dining</text>
+        <switch checked="{{form.isFineDining}}" bindchange="handleSwitchChange" />
+      </view>
+    </view>
+    <input wx:if="{{showCategoryPrompt}}" class="input" placeholder="输入分类名" value="{{newCategoryName}}" bindinput="handleNewCategoryInput" />
+    <button wx:if="{{showCategoryPrompt}}" size="mini" bindtap="handleAddCategory">保存分类</button>
+    <button bindtap="chooseCoverImage">{{form.coverImageUrl ? '更换封面图' : '上传封面图'}}</button>
+    <view wx:if="{{form.coverImageUrl}}" class="cover-preview">
+      <image class="cover-image" src="{{form.coverImageUrl}}" mode="aspectFill" />
+    </view>
+  </view>
+
+  <view class="section-card section">
+    <view class="section-title">食材</view>
+    <block wx:for="{{form.ingredients}}" wx:key="index">
+      <view class="ingredient-row">
+        <input class="input flex-1" placeholder="食材" data-index="{{index}}" data-field="name" value="{{item.name}}" bindinput="updateIngredient" />
+        <input class="input flex-1" placeholder="用量" data-index="{{index}}" data-field="amount" value="{{item.amount}}" bindinput="updateIngredient" />
+        <button size="mini" data-index="{{index}}" bindtap="removeIngredientRow">删除</button>
+      </view>
+    </block>
+    <button bindtap="addIngredientRow">添加一项</button>
+  </view>
+
+  <view class="section-card section">
+    <view class="section-title">做法</view>
+    <block wx:for="{{form.steps}}" wx:key="index">
+      <view class="step-row">
+        <textarea class="textarea flex-1" placeholder="请输入步骤" data-index="{{index}}" value="{{item}}" bindinput="updateStep" />
+        <button size="mini" data-index="{{index}}" bindtap="removeStepRow">删除</button>
+      </view>
+    </block>
+    <button bindtap="addStepRow">添加一项</button>
+  </view>
+
+  <view class="section-card section">
+    <view class="section-title">注意事项</view>
+    <textarea class="textarea tips-textarea" placeholder="把所有注意事项写在这里" data-field="tips" value="{{form.tips}}" bindinput="handleTextInput" />
+  </view>
+
+  <button class="primary-button save-button" loading="{{saving}}" bindtap="handleSave">保存</button>
+</view>

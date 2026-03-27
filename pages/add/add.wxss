@@ -1,0 +1,73 @@
+.add-page {
+  padding-bottom: 160rpx;
+}
+
+.section {
+  margin-bottom: 24rpx;
+}
+
+.section-title {
+  margin-bottom: 16rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.input,
+.picker,
+.textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 16rpx;
+  padding: 20rpx;
+  border-radius: 16rpx;
+  background: #f7f1e8;
+}
+
+.inline-row,
+.ingredient-row,
+.step-row,
+.switch-row {
+  display: flex;
+  gap: 16rpx;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.inline-row-between {
+  justify-content: space-between;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.switch-label {
+  font-size: 26rpx;
+  color: #4b2e2b;
+}
+
+.textarea {
+  min-height: 160rpx;
+}
+
+.tips-textarea {
+  min-height: 240rpx;
+}
+
+.cover-preview {
+  margin-top: 16rpx;
+}
+
+.cover-image {
+  width: 100%;
+  height: 280rpx;
+  border-radius: 16rpx;
+  background: #efe2d2;
+}
+
+.save-button {
+  position: fixed;
+  left: 32rpx;
+  right: 32rpx;
+  bottom: 32rpx;
+}
