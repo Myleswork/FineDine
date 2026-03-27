@@ -26,6 +26,10 @@ Page({
     canvasHeight: estimatePosterHeight([])
   },
 
+  onLoad() {
+    this.latestRenderPromise = Promise.resolve();
+  },
+
   async onShow() {
     try {
       const recipes = await listRecipes({ fineOnly: true });
@@ -72,8 +76,13 @@ Page({
       canvasWidth: POSTER_WIDTH,
       canvasHeight: estimatePosterHeight(posterSections)
     });
-    const ctx = wx.createCanvasContext('menuPosterCanvas', this);
-    drawMenuPoster(ctx, this.data.subtitle, posterSections, POSTER_WIDTH);
+
+    this.latestRenderPromise = new Promise((resolve) => {
+      const ctx = wx.createCanvasContext('menuPosterCanvas', this);
+      drawMenuPoster(ctx, this.data.subtitle, posterSections, POSTER_WIDTH, resolve);
+    });
+
+    return this.latestRenderPromise;
   },
 
   promptOpenAlbumSetting() {
@@ -103,8 +112,9 @@ Page({
     });
   },
 
-  savePoster() {
-    const saveImage = () => {
+  async savePoster() {
+    const saveImage = async () => {
+      await this.latestRenderPromise;
       wx.canvasToTempFilePath(
         {
           canvasId: 'menuPosterCanvas',

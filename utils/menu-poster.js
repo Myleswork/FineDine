@@ -1,6 +1,6 @@
 const { estimatePosterHeight } = require('./menu-layout');
 
-function drawMenuPoster(ctx, subtitle, sections, width = 750) {
+function drawMenuPoster(ctx, subtitle, sections, width = 750, onDrawComplete) {
   const height = estimatePosterHeight(sections);
 
   ctx.setFillStyle('#fffaf3');
@@ -41,7 +41,7 @@ function drawMenuPoster(ctx, subtitle, sections, width = 750) {
     cursorY += 20;
   });
 
-  ctx.draw();
+  ctx.draw(false, onDrawComplete);
   return height;
 }
 
