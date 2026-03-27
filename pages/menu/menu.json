@@ -1,3 +1,4 @@
 {
-  "navigationBarTitleText": "菜单生成器"
+  "navigationBarTitleText": "菜单生成器",
+  "enablePullDownRefresh": true
 }

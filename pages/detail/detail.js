@@ -18,12 +18,20 @@ Page({
     loading: true
   },
 
-  async onLoad(query) {
-    const recipeId = (query && query.id) || '';
-    this.setData({ recipeId, loading: true });
+  hasLoadedOnce: false,
+
+  async loadRecipe(showLoading) {
+    if (!this.data.recipeId) {
+      this.setData({ loading: false, recipe: null });
+      return;
+    }
+
+    if (showLoading) {
+      this.setData({ loading: true });
+    }
 
     try {
-      const recipe = recipeId ? await getRecipe(recipeId) : null;
+      const recipe = await getRecipe(this.data.recipeId);
       this.setData({ recipe, loading: false });
     } catch (error) {
       this.setData({ loading: false });
@@ -34,18 +42,24 @@ Page({
     }
   },
 
-  async onShow() {
-    if (!this.data.recipeId) return;
+  async onLoad(query) {
+    const recipeId = (query && query.id) || '';
+    this.setData({ recipeId, loading: true });
+    this.hasLoadedOnce = false;
+    await this.loadRecipe(true);
+  },
 
-    try {
-      const recipe = await getRecipe(this.data.recipeId);
-      this.setData({ recipe });
-    } catch (error) {
-      wx.showToast({
-        title: error && error.message ? error.message : '加载失败',
-        icon: 'none'
-      });
+  async onShow() {
+    if (!this.data.recipeId) {
+      return;
     }
+
+    if (!this.hasLoadedOnce) {
+      this.hasLoadedOnce = true;
+      return;
+    }
+
+    await this.loadRecipe(false);
   },
 
   editRecipe() {

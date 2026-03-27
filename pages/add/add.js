@@ -197,6 +197,10 @@ Page({
   },
 
   async handleSave() {
+    if (this.data.saving) {
+      return;
+    }
+
     const check = validateRecipeForm(this.data.form);
 
     if (!check.valid) {
@@ -208,7 +212,6 @@ Page({
 
     try {
       await saveRecipe(this.data.form, this.data.recipeId);
-      this.setData({ saving: false });
       wx.showToast({ title: '已保存', icon: 'success' });
       setTimeout(() => wx.navigateBack(), 300);
     } catch (error) {
