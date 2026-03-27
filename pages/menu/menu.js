@@ -45,6 +45,11 @@ Page({
     }
   },
 
+  async onPullDownRefresh() {
+    await this.onShow();
+    wx.stopPullDownRefresh();
+  },
+
   handleSubtitleInput(e) {
     this.setData({ subtitle: e.detail.value || '' });
     this.renderPoster();

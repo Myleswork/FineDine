@@ -208,14 +208,15 @@ Page({
 
     try {
       await saveRecipe(this.data.form, this.data.recipeId);
-      wx.navigateBack();
+      this.setData({ saving: false });
+      wx.showToast({ title: '已保存', icon: 'success' });
+      setTimeout(() => wx.navigateBack(), 300);
     } catch (error) {
+      this.setData({ saving: false });
       wx.showToast({
         title: error && error.message ? error.message : '保存失败',
         icon: 'none'
       });
-    } finally {
-      this.setData({ saving: false });
     }
   }
 });

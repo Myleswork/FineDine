@@ -32,6 +32,11 @@ Page({
     }
   },
 
+  async onPullDownRefresh() {
+    await this.onShow();
+    wx.stopPullDownRefresh();
+  },
+
   async handleTabTap(e) {
     const activeCategoryId = e.currentTarget.dataset.id || '';
     this.setData({ loading: true, activeCategoryId });

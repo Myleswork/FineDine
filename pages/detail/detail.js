@@ -34,6 +34,20 @@ Page({
     }
   },
 
+  async onShow() {
+    if (!this.data.recipeId) return;
+
+    try {
+      const recipe = await getRecipe(this.data.recipeId);
+      this.setData({ recipe });
+    } catch (error) {
+      wx.showToast({
+        title: error && error.message ? error.message : '加载失败',
+        icon: 'none'
+      });
+    }
+  },
+
   editRecipe() {
     wx.navigateTo({ url: `/pages/add/add?id=${this.data.recipeId}` });
   },
