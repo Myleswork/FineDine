@@ -1,0 +1,46 @@
+.menu-page {
+  padding-bottom: 64rpx;
+}
+
+.section {
+  margin-bottom: 24rpx;
+}
+
+.section-title {
+  margin-bottom: 16rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20rpx;
+  border-radius: 16rpx;
+  background: #f7f1e8;
+}
+
+.checkbox-row {
+  display: flex;
+  gap: 16rpx;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #efe2d2;
+}
+
+.checkbox-copy {
+  flex: 1;
+}
+
+.english {
+  margin-top: 6rpx;
+  color: #7c645e;
+  font-size: 24rpx;
+}
+
+.poster-canvas {
+  width: 100%;
+  height: 1200rpx;
+  border-radius: 16rpx;
+  background: #fffaf3;
+}

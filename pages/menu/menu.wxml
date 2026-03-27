@@ -1,0 +1,28 @@
+<view class="container menu-page">
+  <view class="section-card section">
+    <view class="section-title">副标题</view>
+    <input class="input" placeholder="例如 Friday Dinner" value="{{subtitle}}" bindinput="handleSubtitleInput" />
+  </view>
+
+  <view class="section-card section">
+    <view class="section-title">选择菜品</view>
+    <checkbox-group bindchange="handleSelectionChange">
+      <block wx:for="{{recipes}}" wx:key="_id">
+        <label class="checkbox-row">
+          <checkbox value="{{item._id}}" checked="{{item.checked}}" />
+          <view class="checkbox-copy">
+            <view>{{item.categoryName}} · {{item.name}}</view>
+            <view wx:if="{{item.englishName}}" class="english">{{item.englishName}}</view>
+          </view>
+        </label>
+      </block>
+    </checkbox-group>
+  </view>
+
+  <view class="section-card section">
+    <view class="section-title">预览</view>
+    <canvas canvas-id="menuPosterCanvas" class="poster-canvas"></canvas>
+  </view>
+
+  <button class="primary-button" bindtap="savePoster">保存到相册</button>
+</view>
