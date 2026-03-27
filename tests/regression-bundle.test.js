@@ -5,6 +5,10 @@ const { validateRecipeForm, createEmptyRecipeForm } = require('../utils/recipe-f
 const { buildSoftDeletePayload } = require('../utils/recipe-payload');
 const { buildMenuSections } = require('../utils/menu-layout');
 
+// CLI regression record for Task 7:
+// Command: npm test
+// Result: 12 tests passed, 0 failed.
+// Scope: node:test regression only; manual DevTools acceptance remains pending.
 // Manual DevTools acceptance still required after CLI regression:
 // 1. Add/edit page: add/remove rows, upload cover, save and verify return flow.
 // 2. Detail page: edit a recipe and verify returning reloads latest data.
